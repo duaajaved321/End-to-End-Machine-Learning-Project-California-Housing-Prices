@@ -1,60 +1,119 @@
-# End-to-End Machine Learning Project: California Housing Prices
+# California Housing Price Prediction
+
+An end-to-end regression project that uses California census data to predict median house values across different districts. The project follows the practical machine learning workflow from *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow* by Aurélien Géron, with a focus on understanding each stage and evaluating models carefully.
 
 ## Project Overview
-This repository contains a complete, end-to-end Machine Learning pipeline built to predict median housing prices in California districts. Based on data from the 1990 California census, the objective is to build a regression model that learns from historical data to predict the price of a house given features like location, population, and median income.
 
-This project was developed following the core workflow outlined in Chapter 2 of Aurélien Géron's *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*.
+The goal is to predict a district's median house value using information such as median income, housing age, number of rooms, population, location, and ocean proximity.
 
-## 🛠️ Tech Stack
-* **Language:** Python
-* **Data Manipulation:** Pandas, NumPy
-* **Data Visualization:** Matplotlib
-* **Machine Learning:** Scikit-Learn
+This notebook covers the full workflow, from loading and exploring the data to preprocessing, model comparison, hyperparameter tuning, and evaluation on a held-out test set.
 
----
+## Tools and Libraries
 
-## 🚀 The Machine Learning Workflow
+- **Python**
+- **Pandas and NumPy** — data handling and numerical operations
+- **Matplotlib** — data visualization
+- **Scikit-learn** — preprocessing, model training, cross-validation, and hyperparameter tuning
+- **SciPy** — confidence interval calculation
 
-### 1. Framing the Problem
-* **Task:** Supervised Learning
-* **Type:** Multiple Regression
-* **Performance Measure:** Root Mean Squared Error (RMSE)
+## What I Worked On
 
-### 2. Getting the Data
-* Automated the data fetching process using `urllib` and `tarfile` to download and extract the dataset, ensuring full reproducibility.
-* Explored raw data structures using Pandas (`.head()`, `.info()`, `.describe()`) to identify missing values, data limits, and data types.
+### 1. Data loading and exploration
+- Downloaded and extracted the California housing dataset programmatically.
+- Reviewed data types, summary statistics, and missing values.
+- Explored the distribution of housing values and relationships between features.
 
-### 3. Creating a Test Set (Preventing Data Snooping)
-* **The Golden Rule:** Isolated 20% of the data immediately to ensure the model is evaluated fairly on unseen data.
-* **Stratified Sampling:** Discovered that `median_income` is highly predictive of house prices. Implemented `StratifiedShuffleSplit` to ensure the test set perfectly represents the overall population's income distribution, preventing sampling bias.
+### 2. Exploratory data analysis
+- Visualized housing locations using latitude and longitude.
+- Used population and house-value information to explore geographic patterns.
+- Examined feature correlations to understand which variables may help predict house prices.
 
-### 4. Exploratory Data Analysis (EDA) & Visualization
-* **Geographic Density:** Created high-density scatter plots mapping latitude and longitude. 
-* **Multidimensional Mapping:** Utilized `alpha` blending to reveal density hotspots. Mapped circle size (`s`) to `population` and color mapping (`c`) to `median_house_value`. This visually highlighted the strong correlation between housing prices, ocean proximity, and population density.
-* **Correlations:** Calculated Pearson correlation coefficients and generated a scatter matrix to mathematically identify features most predictive of house prices.
+### 3. Train-test split
+- Set aside a test set before model training to keep final evaluation separate from model development.
+- Used stratified sampling based on median income to maintain a representative income distribution across training and test sets.
 
-### 5. Preparing the Data (Data Pipelines)
-Built an automated Scikit-Learn `Pipeline` and `ColumnTransformer` to streamline data preprocessing:
-* **Data Cleaning:** Handled missing values in `total_bedrooms` using `SimpleImputer` (median strategy).
-* **Categorical Encoding:** Converted the text-based `ocean_proximity` attribute into machine-readable arrays using `OneHotEncoder`.
-* **Feature Engineering:** Developed a Custom Scikit-Learn Transformer class (`BaseEstimator`, `TransformerMixin`) to automatically compute highly correlated combination features like `rooms_per_household` and `population_per_household`.
-* **Feature Scaling:** Applied `StandardScaler` to standardize all numerical features, ensuring algorithms perform optimally.
+### 4. Data preprocessing
+Built a Scikit-learn preprocessing pipeline to make data preparation consistent:
+- Filled missing numerical values using `SimpleImputer`.
+- Encoded the categorical `ocean_proximity` feature with `OneHotEncoder`.
+- Created additional features, including rooms per household, population per household, and bedrooms per room, using a custom transformer.
+- Scaled numerical features with `StandardScaler`.
+- Combined transformations with `Pipeline` and `ColumnTransformer`.
 
-### 6. Selecting and Training Models
-* Trained multiple baseline models: **Linear Regression**, **Decision Tree Regressor**, and **Random Forest Regressor**.
-* **Cross-Validation:** Evaluated models using K-fold Cross-Validation to ensure accurate error estimation and detect overfitting without touching the test set.
-* *Result:* The Decision Tree severely overfit the training data, while the Random Forest Regressor provided the strongest baseline performance.
+### 5. Model training and comparison
+Trained and compared three regression models:
+- Linear Regression
+- Decision Tree Regressor
+- Random Forest Regressor
 
-### 7. Fine-Tuning the Model
-* **Hyperparameter Tuning:** Utilized `GridSearchCV` to automatically test various combinations of hyperparameters for the Random Forest to find the optimal configuration.
-* **Feature Importance:** Extracted and analyzed the relative importance of each feature from the tuned model, identifying which features drove the most predictive power.
-* **Final Evaluation:** Evaluated the fully tuned model on the untouched Test Set to estimate the real-world generalization error.
+Used 10-fold cross-validation with Root Mean Squared Error (RMSE) to compare model performance across different training folds. This helped identify overfitting that was not obvious from training error alone.
 
----
+### 6. Hyperparameter tuning
+- Used `GridSearchCV` with 5-fold cross-validation to search for better Random Forest settings.
+- Selected the best configuration from the parameter search: `n_estimators=30` and `max_features=6`.
+- Reviewed feature importances to understand which inputs contributed most to the model's predictions.
 
-## 🧠 Key Concepts Mastered
-1. **Automated Pipelines:** Building robust, automated pipelines to clean and transform data without leaking information from the test set.
-2. **Data Snooping Bias:** Understanding the critical importance of locking away the test set before any exploration begins to prevent falsely optimistic evaluation scores.
-3. **Custom Transformers:** Writing object-oriented Python classes that integrate seamlessly with Scikit-Learn's native API.
-4. **Advanced Visualization:** Leveraging matplotlib parameters to uncover complex, multi-variable relationships in geographic data.
-5. **Model Evaluation & Tuning:** Systematically evaluating models with Cross-Validation and optimizing them using Grid Search.
+### 7. Final test-set evaluation
+Applied the selected model and preprocessing pipeline to the held-out test set. The notebook calculates the final RMSE and a 95% confidence interval for the test error.
+
+## Model Evaluation
+
+RMSE is the main evaluation metric in this regression project. It measures prediction error in the same units as the target variable (US dollars). Lower RMSE indicates better predictive performance.
+
+### 10-fold cross-validation results
+
+| Model | Mean RMSE | Standard Deviation |
+|---|---:|---:|
+| Linear Regression | $69,104.08 | $2,880.33 |
+| Decision Tree Regressor | $71,432.52 | $2,696.68 |
+| Random Forest Regressor | **$50,342.47** | **$2,252.98** |
+
+The Random Forest achieved the lowest average cross-validation RMSE among the three models, making it the strongest model in this comparison.
+
+### Hyperparameter search
+The best configuration found by `GridSearchCV` was:
+- `n_estimators = 30`
+- `max_features = 6`
+
+The notebook's recorded 95% confidence interval for the test RMSE is approximately **$46,651.31 to $50,487.78**.
+
+> Note: The notebook calculates `final_rmse`, but its numeric output is not saved in the notebook. The confidence interval is reported here as recorded, rather than presenting an unverified single test RMSE.
+
+## Key Takeaways
+
+Through this project, I practiced:
+- Building a repeatable preprocessing workflow with Scikit-learn pipelines.
+- Using stratified sampling to create a representative test set.
+- Creating custom features and transformers.
+- Comparing regression models using cross-validation.
+- Identifying overfitting by comparing training performance with validation performance.
+- Tuning model hyperparameters with GridSearchCV.
+- Using feature importance to interpret a trained model.
+- Keeping the final test set separate for a more reliable performance estimate.
+
+## Repository Contents
+
+```text
+End-to-End-Machine-Learning-Project-California-Housing-Prices/
+├── End_to_End_Machine_Learning_Project.ipynb
+└── README.md
+```
+
+## How to Run
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/duaajaved321/End-to-End-Machine-Learning-Project-California-Housing-Prices.git
+   ```
+2. Open `End_to_End_Machine_Learning_Project.ipynb` in Jupyter Notebook, JupyterLab, or Google Colab.
+3. Install the required libraries if they are not already available:
+   ```bash
+   pip install pandas numpy matplotlib scikit-learn scipy
+   ```
+4. Run the notebook cells in order. The notebook downloads and prepares the dataset as part of the workflow.
+
+## Learning Reference
+
+This project was completed as hands-on practice while studying *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow* by Aurélien Géron.
+
+The implementation helped me understand how the stages of a practical machine learning workflow fit together, from data preparation through model evaluation.
